@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Вращающийся куб</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        .container {
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            font-size: 28px;
+            color: #e94560;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            margin-bottom: 30px;
+            color: #8fbbd9;
+            font-size: 16px;
+        }
+        
+        .scene {
+            width: 200px;
+            height: 200px;
+            margin: 40px auto;
+            perspective: 600px;
+        }
+        
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: translateZ(-100px);
+            animation: rotate 15s infinite linear;
+        }
+        
+        .cube-face {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 2px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            opacity: 0.9;
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+        }
+        
+        .cube-face--front {
+            background: rgba(233, 69, 96, 0.8);
+            transform: rotateY(0deg) translateZ(100px);
+        }
+        
+        .cube-face--back {
+            background: rgba(69, 123, 157, 0.8);
+            transform: rotateY(180deg) translateZ(100px);
+        }
+        
+        .cube-face--right {
+            background: rgba(42, 157, 143, 0.8);
+            transform: rotateY(90deg) translateZ(100px);
+        }
+        
+        .cube-face--left {
+            background: rgba(233, 196, 106, 0.8);
+            transform: rotateY(-90deg) translateZ(100px);
+        }
+        
+        .cube-face--top {
+            background: rgba(38, 70, 83, 0.8);
+            transform: rotateX(90deg) translateZ(100px);
+        }
+        
+        .cube-face--bottom {
+            background: rgba(231, 111, 81, 0.8);
+            transform: rotateX(-90deg) translateZ(100px);
+        }
+        
+        @keyframes rotate {
+            from {
+                transform: translateZ(-100px) rotateX(0) rotateY(0) rotateZ(0);
+            }
+            to {
+                transform: translateZ(-100px) rotateX(360deg) rotateY(360deg) rotateZ(360deg);
+            }
+        }
+        
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        button:hover {
+            background: #ff6b81;
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .info {
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .telegram-logo {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #8fbbd9;
+        }
+        
+        .telegram-logo span {
+            color: #0088cc;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>3D Вращающийся куб</h1>
+        <p class="subtitle">Демонстрация 3D-графики в Telegram Web App</p>
+        
+        <div class="scene">
+            <div class="cube">
+                <div class="cube-face cube-face--front">1</div>
+                <div class="cube-face cube-face--back">2</div>
+                <div class="cube-face cube-face--right">3</div>
+                <div class="cube-face cube-face--left">4</div>
+                <div class="cube-face cube-face--top">5</div>
+                <div class="cube-face cube-face--bottom">6</div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="pauseBtn">Пауза</button>
+            <button id="resumeBtn">Продолжить</button>
+            <button id="changeSpeedBtn">Изменить скорость</button>
+        </div>
+        
+        <div class="info">
+            <p>Этот 3D куб вращается по всем осям с помощью CSS 3D трансформаций. Каждая грань имеет свой цвет и номер.</p>
+        </div>
+        
+        <div class="telegram-logo">
+            Запущено в <span>Telegram</span> Web App
+        </div>
+    </div>
+
+    <script>
+        // Инициализация Telegram Web App
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+        
+        // Получаем элементы
+        const cube = document.querySelector('.cube');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resumeBtn = document.getElementById('resumeBtn');
+        const changeSpeedBtn = document.getElementById('changeSpeedBtn');
+        
+        let isPaused = false;
+        let currentSpeed = 15;
+        
+        // Функция для паузы анимации
+        pauseBtn.addEventListener('click', () => {
+            cube.style.animationPlayState = 'paused';
+            isPaused = true;
+        });
+        
+        // Функция для возобновления анимации
+        resumeBtn.addEventListener('click', () => {
+            cube.style.animationPlayState = 'running';
+            isPaused = false;
+        });
+        
+        // Функция для изменения скорости вращения
+        changeSpeedBtn.addEventListener('click', () => {
+            if (currentSpeed === 15) {
+                currentSpeed = 5;
+                cube.style.animationDuration = '5s';
+                changeSpeedBtn.textContent = 'Медленнее';
+            } else if (currentSpeed === 5) {
+                currentSpeed = 25;
+                cube.style.animationDuration = '25s';
+                changeSpeedBtn.textContent = 'Быстрее';
+            } else {
+                currentSpeed = 15;
+                cube.style.animationDuration = '15s';
+                changeSpeedBtn.textContent = 'Изменить скорость';
+            }
+        });
+        
+        // Обработка событий от Telegram
+        tg.onEvent('viewportChanged', () => {
+            // При изменении размера окна
+            tg.expand();
+        });
+        
+        // Отправка данных в Telegram при закрытии
+        tg.onEvent('beforeUnload', () => {
+            tg.sendData(JSON.stringify({action: 'close'}));
+        });
+    </script>
+</body>
+</html>
